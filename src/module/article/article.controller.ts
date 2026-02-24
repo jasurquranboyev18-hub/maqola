@@ -1,0 +1,87 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards } from '@nestjs/common';
+import { ArticleService } from './article.service';
+import { CreateArticleDto } from './dto/create-article.dto';
+import { UpdateArticleDto } from './dto/update-article.dto';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiCreatedResponse, ApiInternalServerErrorResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from "multer";
+import path from "path";
+import { CreateArcticeSwaggerDto } from './dto/create-swagger-imager.dto';
+import { AuthGuard } from 'src/common/guard/auth.guard';
+import { RolesGuard } from 'src/common/guard/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorators';
+import { UserRole } from 'src/shared/constants/user.role';
+
+@ApiBearerAuth("JWT-auth")
+  @UseGuards( AuthGuard)
+
+@ApiTags("Article")
+@ApiInternalServerErrorResponse({ description: "internal server error" })
+@Controller('article')
+export class ArticleController {
+  constructor(private readonly articleService: ArticleService) { }
+
+  @UseGuards( RolesGuard)
+  @Roles(UserRole.ADMIN,UserRole.USER,UserRole.SUPERADMIN)
+
+
+  @ApiOperation({ description: "createarticle api (puvlic) " })
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({ type: CreateArcticeSwaggerDto })
+  @ApiCreatedResponse({ description: "created article" })
+  @UseInterceptors(
+    FileInterceptor("file", {
+      storage: diskStorage({
+        destination: path.join(process.cwd(), "upLoads"),
+        filename: (req, file, cb) => {
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+          cb(null, `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`);
+        }
+      })
+    })
+  )
+  @Post()
+  create(@Body() createArticleDto: CreateArticleDto, @UploadedFile() file: Express.Multer.File) {
+    return this.articleService.create(createArticleDto, [file]);
+  }
+  
+  @ApiOperation({ description: "get all articles api (puvlic) " })
+  @ApiNotFoundResponse({ description: " article not found" })
+  @ApiOkResponse({ description: "get all articles" })
+
+  @Get()
+  findAll() {
+    return this.articleService.findAll();
+  }
+  @ApiOperation({ description: "get one article by id api (puvlic) " })
+  @ApiNotFoundResponse({ description: "article not found" })
+  @ApiOkResponse({ description: "get one article by id" })
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.articleService.findOne(+id);
+  }
+  
+  // @UseGuards( RolesGuard)
+  // @Roles(UserRole.ADMIN,UserRole.USER,UserRole.SUPERADMIN)
+  // @ApiOperation({ description: "update article api (owner) " })
+  // @ApiBody({ type: CreateArcticeSwaggerDto })
+  // @ApiNotFoundResponse({ description: "article not found" })
+  // @ApiOkResponse({ description: "get one article by id" })
+
+  // @Patch(':id')
+  // update(@Param('id') id: string, @Body() updateArticleDto: UpdateArticleDto) {
+  //   return this.articleService.update(+id, updateArticleDto);
+  // }
+  
+  
+  @UseGuards( RolesGuard)
+  @Roles(UserRole.ADMIN,UserRole.USER,UserRole.SUPERADMIN)
+  @ApiOperation({ description: "delete article api (owner) " })
+  @ApiOkResponse({ description: "delete article success" })
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.articleService.remove(+id);
+  }
+}
