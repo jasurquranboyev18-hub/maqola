@@ -1,27 +1,37 @@
 import { BaseEntity } from "src/database/base.entity";
-import { Entity, Column, ManyToMany, JoinTable, ManyToOne } from "typeorm";
+import { Entity, Column, ManyToMany, JoinTable, ManyToOne, DeleteDateColumn } from "typeorm";
 import { AuthEntity } from "src/module/auth/entities/auth.entity";
 import { Tag } from "src/module/tags/entities/tag.entity";
+import { DeletedAt } from "sequelize-typescript";
 
 @Entity({ name: "article" })
-export class Article extends BaseEntity {  
-    @Column({unique:true})
+export class Article extends BaseEntity {
+    @Column({ unique: true })
     heading: string;
     @Column({ type: "text" })
     body: string;
     @Column()
-    backgroundImage: string;
+    backgroundImage: string; 
+
+
+
+    @Column({default: true})
+    IsAktive:boolean;
+
+
+    @DeleteDateColumn()
+    DeletedAt:Date
 
     // reletions
 
-    @ManyToOne(() => AuthEntity, (user) => user.articles,{cascade:false,nullable:false})
-        @JoinTable({name:"article_id"})
+    @ManyToOne(() => AuthEntity, (user) => user.articles, { cascade: false, nullable: false })
+    @JoinTable({ name: "article_id" })
 
     author: AuthEntity;
 
-    @ManyToMany(()=> Tag, (tag) => tag.articles)
-            @JoinTable({name:"article_id"})
+    @ManyToMany(() => Tag, (tag) => tag.articles)
+    @JoinTable({ name: "article_id" })
 
-   tags :Tag[];
+    tags: Tag[];
 }
 

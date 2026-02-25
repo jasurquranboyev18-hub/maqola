@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Req, Query } from '@nestjs/common';
 import { ArticleService } from './article.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
@@ -11,9 +11,10 @@ import { AuthGuard } from 'src/common/guard/auth.guard';
 import { RolesGuard } from 'src/common/guard/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorators';
 import { UserRole } from 'src/shared/constants/user.role';
+import { QueryDto } from './dto/query.dto';
 
 @ApiBearerAuth("JWT-auth")
-  @UseGuards( AuthGuard)
+@UseGuards(AuthGuard)
 
 @ApiTags("Article")
 @ApiInternalServerErrorResponse({ description: "internal server error" })
@@ -21,8 +22,8 @@ import { UserRole } from 'src/shared/constants/user.role';
 export class ArticleController {
   constructor(private readonly articleService: ArticleService) { }
 
-  @UseGuards( RolesGuard)
-  @Roles(UserRole.ADMIN,UserRole.USER,UserRole.SUPERADMIN)
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SUPERADMIN)
 
 
   @ApiOperation({ description: "createarticle api (puvlic) " })
@@ -41,18 +42,34 @@ export class ArticleController {
     })
   )
   @Post()
-  create(@Body() createArticleDto: CreateArticleDto, @UploadedFile() file: Express.Multer.File) {
-    return this.articleService.create(createArticleDto, [file]);
+  create(
+    @Body() createArticleDto: CreateArticleDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req
+  ) {
+    return this.articleService.create(createArticleDto, file, req.user.id);
   }
-  
-  @ApiOperation({ description: "get all articles api (puvlic) " })
+
+  @ApiOperation({ description: "get all my articles api (puvlic) " })
   @ApiNotFoundResponse({ description: " article not found" })
   @ApiOkResponse({ description: "get all articles" })
 
   @Get()
-  findAll() {
-    return this.articleService.findAll();
+  findAll(@Query() query: QueryDto ) {
+    return this.articleService.findAll(query);
   }
+
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SUPERADMIN)
+  @ApiOperation({ description: "get all  my articles api (lower) " })
+  @ApiNotFoundResponse({ description: " article not found" })
+  @ApiOkResponse({ description: "get all articles" })
+
+  findAllMyArticles(@Req() req) {
+    return this.articleService.findAllMyArticles(req.user.id);
+  }
+
+
   @ApiOperation({ description: "get one article by id api (puvlic) " })
   @ApiNotFoundResponse({ description: "article not found" })
   @ApiOkResponse({ description: "get one article by id" })
@@ -61,7 +78,7 @@ export class ArticleController {
   findOne(@Param('id') id: string) {
     return this.articleService.findOne(+id);
   }
-  
+
   // @UseGuards( RolesGuard)
   // @Roles(UserRole.ADMIN,UserRole.USER,UserRole.SUPERADMIN)
   // @ApiOperation({ description: "update article api (owner) " })
@@ -73,15 +90,15 @@ export class ArticleController {
   // update(@Param('id') id: string, @Body() updateArticleDto: UpdateArticleDto) {
   //   return this.articleService.update(+id, updateArticleDto);
   // }
-  
-  
-  @UseGuards( RolesGuard)
-  @Roles(UserRole.ADMIN,UserRole.USER,UserRole.SUPERADMIN)
+
+
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.USER, UserRole.ADMIN, UserRole.SUPERADMIN)
   @ApiOperation({ description: "delete article api (owner) " })
   @ApiOkResponse({ description: "delete article success" })
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.articleService.remove(+id);
+  remove(@Param('id') id: string, @Req() req) {
+    return this.articleService.remove(+id,req.user.id);
   }
 }
