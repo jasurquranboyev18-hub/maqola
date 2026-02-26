@@ -17,10 +17,11 @@ export class QueryDto {
     @ApiProperty({ default: 10, minimum: 1, maximum: 100 })
     limit: number = 10 ;
 
-       @IsNumber()
-    @Type(() => Number)
-    @ApiProperty({ default: 10, minimum: 1, maximum: 100 })
-    search?: number;
+       @IsString()
+     @IsOptional()
+    @Type()
+    @ApiProperty({default:"HTML"})
+    search?: string;
 
 
 

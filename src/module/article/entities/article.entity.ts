@@ -1,8 +1,9 @@
 import { BaseEntity } from "src/database/base.entity";
-import { Entity, Column, ManyToMany, JoinTable, ManyToOne, DeleteDateColumn } from "typeorm";
+import { Entity, Column, ManyToMany, JoinTable, ManyToOne, DeleteDateColumn, OneToMany } from "typeorm";
 import { AuthEntity } from "src/module/auth/entities/auth.entity";
 import { Tag } from "src/module/tags/entities/tag.entity";
 import { DeletedAt } from "sequelize-typescript";
+import { ArticleImage } from "src/module/article-images/entities/article-image.entity";
 
 @Entity({ name: "article" })
 export class Article extends BaseEntity {
@@ -33,5 +34,7 @@ export class Article extends BaseEntity {
     @JoinTable({ name: "article_id" })
 
     tags: Tag[];
+    @OneToMany(()=> ArticleImage ,(ArticleImage)=> ArticleImage.article)
+    images:ArticleImage[]
 }
 
