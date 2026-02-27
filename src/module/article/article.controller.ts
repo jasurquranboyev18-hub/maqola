@@ -6,7 +6,7 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiCreatedResponse, ApiInternalSer
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from "multer";
 import path from "path";
-import { CreateArcticeSwaggerDto } from './dto/create-swagger-imager.dto';
+import { ArticleSwaggeImagesDto } from './dto/create-swagger-imager.dto';
 import { AuthGuard } from 'src/common/guard/auth.guard';
 import { RolesGuard } from 'src/common/guard/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorators';
@@ -28,16 +28,17 @@ export class ArticleController {
 
   @ApiOperation({ description: "createarticle api (puvlic) " })
   @ApiConsumes("multipart/form-data")
-  @ApiBody({ type: CreateArcticeSwaggerDto })
+  @ApiBody({ type: ArticleSwaggeImagesDto })
   @ApiCreatedResponse({ description: "created article" })
   @UseInterceptors(
     FileInterceptor("file", {
       storage: diskStorage({
         destination: path.join(process.cwd(), "upLoads"),
         filename: (req, file, cb) => {
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-          cb(null, `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`);
-        }
+           const uniqueName = `${file.fieldname}${Math.random() * 1e9}`;
+           const ext =path.extname(file.originalname)
+            cb(null,`${uniqueName}${ext}`);
+          }
       })
     })
   )

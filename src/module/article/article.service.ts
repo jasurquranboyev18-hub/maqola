@@ -44,7 +44,7 @@ export class ArticleService {
         author: userId,
       });
       article.backgroundImage =
-        "http://localhost:4001/upLoads/" + files[0].filename;
+       ` http://localhost:4001/upLoads/${files.filename}`;
       return this.articleRepository.save(article);
     } catch (error) {
       throw new InternalServerErrorException(error.message);
