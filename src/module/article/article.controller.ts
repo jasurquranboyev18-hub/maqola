@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Req, Query, ParseIntPipe } from '@nestjs/common';
 import { ArticleService } from './article.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
@@ -12,6 +12,7 @@ import { RolesGuard } from 'src/common/guard/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorators';
 import { UserRole } from 'src/shared/constants/user.role';
 import { QueryDto } from './dto/query.dto';
+import { OwnerGuard } from './guards/owner-gourd';
 
 @ApiBearerAuth("JWT-auth")
 @UseGuards(AuthGuard)
@@ -93,13 +94,13 @@ export class ArticleController {
   // }
 
 
-  @UseGuards(RolesGuard)
+  @UseGuards(RolesGuard,OwnerGuard )
   @Roles(UserRole.USER, UserRole.ADMIN, UserRole.SUPERADMIN)
   @ApiOperation({ description: "delete article api (owner) " })
   @ApiOkResponse({ description: "delete article success" })
 
   @Delete(':id')
-  remove(@Param('id') id: string, @Req() req) {
+  remove(@Param('id',ParseIntPipe) id: string, @Req() req) {
     return this.articleService.remove(+id,req.user.id);
   }
 }
